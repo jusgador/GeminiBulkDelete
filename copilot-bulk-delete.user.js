@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Copilot Bulk Delete
 // @namespace    https://github.com/jusgador/GeminiBulkDelete
-// @version      1.0.0
+// @version      1.0.1
 // @description  Exclusão em massa de chats do Microsoft 365 Copilot: caixas de seleção, selecionar todas, selecionar dos últimos X dias.
 // @author       Ricardo Campos
 // @homepageURL  https://github.com/jusgador/GeminiBulkDelete
@@ -9,6 +9,7 @@
 // @updateURL    https://raw.githubusercontent.com/jusgador/GeminiBulkDelete/main/copilot-bulk-delete.user.js
 // @downloadURL  https://raw.githubusercontent.com/jusgador/GeminiBulkDelete/main/copilot-bulk-delete.user.js
 // @match        https://m365.cloud.microsoft/*
+// @match        https://copilot.cloud.microsoft/*
 // @grant        none
 // @inject-into  page
 // @run-at       document-idle
@@ -327,10 +328,10 @@
     const more = $(SEL.moreBtn, it);
     if (more.getAttribute('aria-expanded') !== 'true') more.click();
 
-    const menuItems = await waitFor(() => { const m = $$(SEL.menuItem); return m.length ? m : null; });
-    if (!menuItems) throw new Error('o menu "Mais" não abriu');
-    const del = menuItems.find((m) => DELETE_RE.test(m.getAttribute('aria-label') || m.textContent));
-    if (!del) { closeMenus(); throw new Error('item "Excluir" não apareceu no menu'); }
+    // a página mantém outros menuitems ocultos no DOM (menu "+" do compositor):
+    // espera o "Excluir" visível do menu que acabou de abrir
+    const del = await waitFor(() => $$(SEL.menuItem).find((m) => m.offsetParent !== null && DELETE_RE.test(m.getAttribute('aria-label') || m.textContent)));
+    if (!del) { closeMenus(); throw new Error('item "Excluir" não apareceu no menu "Mais"'); }
     del.click();
 
     const dlg = await waitFor(() => $(SEL.dialog));

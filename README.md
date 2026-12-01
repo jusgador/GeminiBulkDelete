@@ -45,7 +45,8 @@ Se o Google mudar a interface, ajuste o objeto `SEL` no início do script.
 
 # Copilot Bulk Delete (userscript)
 
-A mesma ferramenta para o Microsoft 365 Copilot (https://m365.cloud.microsoft/chat),
+A mesma ferramenta para o Microsoft 365 Copilot (https://copilot.cloud.microsoft/chat,
+para onde a Microsoft agora redireciona o antigo https://m365.cloud.microsoft/chat),
 que também não exclui chats em massa.
 
 ## Instalação
